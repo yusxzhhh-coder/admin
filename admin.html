@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROBLOX CONDO // ADMIN PANEL & VERCEL AUTO DEPLOY</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Space Mono & Mogra -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Mogra&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+    <script>
+        if (typeof window.tailwind !== 'undefined') {
+            window.tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'sans-serif'],
+                            mono: ['Space Mono', 'monospace'],
+                            mogra: ['Mogra', 'cursive'],
+                        },
+                        colors: {
+                            ultra: {
+                                white: '#FAFAFA',
+                                paper: '#F2F2F2',
+                                ash: '#E4E4E7',
+                                silver: '#A1A1AA',
+                                slate: '#52525B',
+                                charcoal: '#27272A',
+                                void: '#121214',
+                            }
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+
+    <style>
+        :root {
+            --ultra-white: #FAFAFA;
+            --ultra-paper: #F2F2F2;
+            --ultra-ash: #E4E4E7;
+            --ultra-silver: #A1A1AA;
+            --ultra-slate: #52525B;
+            --ultra-charcoal: #27272A;
+            --ultra-void: #121214;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--ultra-white);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D4D4D8;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--ultra-slate);
+        }
+
+        /* Gaya tombol tab aktif agar selalu kontras dan terlihat jelas */
+        .tab-btn {
+            background-color: #FFFFFF;
+            color: #52525B;
+            border-color: #E4E4E7;
+        }
+        .tab-btn:hover {
+            color: #121214;
+            border-color: #A1A1AA;
+            background-color: #F4F4F5;
+        }
+        .tab-btn.active {
+            background-color: #121214 !important;
+            color: #FFFFFF !important;
+            border-color: #121214 !important;
+            box-shadow: 0 10px 20px -10px rgba(18, 18, 20, 0.45);
+        }
+    </style>
+</head>
+<body class="bg-ultra-white text-ultra-void font-sans antialiased selection:bg-ultra-void selection:text-ultra-white min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- ================= TOP HEADER BAR ================= -->
+    <header class="sticky top-0 z-30 bg-ultra-white/95 backdrop-blur-xl border-b border-ultra-ash">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <!-- Logo Roblox Tetap -->
+                <div class="w-9 h-9 rounded-lg bg-ultra-void text-white flex items-center justify-center shrink-0 overflow-hidden p-1.5">
+                    <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current" aria-hidden="true">
+                        <path d="M5.164 0L.16 18.928 18.836 24 23.84 5.072 5.164 0zm8.747 15.354l-5.219-1.417 1.399-5.29 5.22 1.418-1.4 5.289z"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span id="headerBrandPreview" class="font-black tracking-tight text-sm sm:text-base truncate">ROBLOX CONDO</span>
+                        <span class="hidden sm:inline-block font-mono text-[10px] px-2 py-0.5 rounded bg-ultra-paper border border-ultra-ash text-ultra-slate uppercase">PANEL ADMIN URL</span>
+                    </div>
+                    <p class="font-mono text-[10px] text-ultra-slate truncate uppercase tracking-wider">MODE URL MP4 & FOTO • KONFIGURASI WEB • DEPLOY VERCEL</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="openLivePreviewBtn" class="px-3 py-2 rounded-lg border border-ultra-ash bg-white hover:bg-ultra-paper text-ultra-void font-mono text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">PRATINJAU LANGSUNG</span>
+                </button>
+                <button type="button" id="saveLocalBtn" class="px-3 py-2 rounded-lg bg-ultra-void hover:bg-ultra-charcoal text-white font-mono text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer">
+                    <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                    <span>SIMPAN DATA</span>
+                </button>
+                <button type="button" id="resetDefaultBtn" title="Kembalikan ke pengaturan awal URL" class="p-2 rounded-lg border border-ultra-ash bg-ultra-paper hover:bg-ultra-ash text-ultra-slate hover:text-ultra-void transition-colors cursor-pointer">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAIN WORKSPACE ================= -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-10">
+
+        <!-- Top Status & Quick Action Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-8">
+            <div class="bg-white border border-ultra-ash rounded-xl p-4 flex items-center justify-between">
+                <div>
+                    <span class="font-mono text-[10px] text-ultra-slate uppercase block">TOTAL MAP AKTIF</span>
+                    <span id="statMapCount" class="text-2xl font-black tracking-tight">3 MAP</span>
+                </div>
+                <div class="w-9 h-9 rounded-lg bg-ultra-paper border border-ultra-ash flex items-center justify-center text-ultra-void">
+                    <i data-lucide="map" class="w-4 h-4"></i>
+                </div>
+            </div>
+
+            <div class="bg-white border border-ultra-ash rounded-xl p-4 flex items-center justify-between">
+                <div>
+                    <span class="font-mono text-[10px] text-ultra-slate uppercase block">SUMBER VIDEO MP4</span>
+                    <span id="statVideoMode" class="text-xs font-bold font-mono truncate max-w-[170px] block mt-1">URL EKSTERNAL (.MP4)</span>
+                </div>
+                <div class="w-9 h-9 rounded-lg bg-ultra-paper border border-ultra-ash flex items-center justify-center text-ultra-void">
+                    <i data-lucide="link" class="w-4 h-4"></i>
+                </div>
+            </div>
+
+            <div class="bg-white border border-ultra-ash rounded-xl p-4 flex items-center justify-between">
+                <div>
+                    <span class="font-mono text-[10px] text-ultra-slate uppercase block">PENYIMPANAN LOKAL</span>
+                    <span id="statStorageSync" class="text-xs font-bold font-mono block mt-1">SIAP (LOCALSTORAGE)</span>
+                </div>
+                <div class="w-9 h-9 rounded-lg bg-ultra-paper border border-ultra-ash flex items-center justify-center text-ultra-void">
+                    <i data-lucide="hard-drive" class="w-4 h-4"></i>
+                </div>
+            </div>
+
+            <div class="bg-white border border-ultra-ash rounded-xl p-4 flex items-center justify-between">
+                <div>
+                    <span class="font-mono text-[10px] text-ultra-slate uppercase block">STATUS DEPLOY VERCEL</span>
+                    <span id="statDeployStatus" class="text-xs font-bold font-mono uppercase block mt-1 text-ultra-slate">MENUNGGU</span>
+                </div>
+                <div class="w-9 h-9 rounded-lg bg-ultra-paper border border-ultra-ash flex items-center justify-center text-ultra-void">
+                    <i data-lucide="rocket" class="w-4 h-4"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="flex flex-wrap items-center gap-2 border-b border-ultra-ash pb-4 mb-8 font-mono text-xs uppercase">
+            <button type="button" data-tab="general" class="tab-btn active px-4 py-2.5 rounded-xl border transition-all flex items-center gap-2 cursor-pointer">
+                <i data-lucide="type" class="w-3.5 h-3.5"></i>
+                <span>01. NAMA & DESKRIPSI WEB</span>
+            </button>
+            <button type="button" data-tab="media" class="tab-btn px-4 py-2.5 rounded-xl border transition-all flex items-center gap-2 cursor-pointer">
+                <i data-lucide="video" class="w-3.5 h-3.5"></i>
+                <span>02. URL VIDEO MP4</span>
+            </button>
+            <button type="button" data-tab="maps" class="tab-btn px-4 py-2.5 rounded-xl border transition-all flex items-center gap-2 cursor-pointer">
+                <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                <span>03. FOTO & LINK MAP</span>
+            </button>
+            <button type="button" data-tab="vercel" class="tab-btn px-4 py-2.5 rounded-xl border transition-all flex items-center gap-2 cursor-pointer">
+                <i data-lucide="triangle" class="w-3.5 h-3.5"></i>
+                <span>04. DEPLOY OTOMATIS VERCEL</span>
+            </button>
+        </div>
+
+        <!-- =====================================================================
+             TAB 01: WEBSITE NAME, DESCRIPTION & HERO METADATA
+             ===================================================================== -->
+        <section id="panel-general" class="tab-panel space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 bg-white border border-ultra-ash rounded-2xl p-5 sm:p-6 space-y-5">
+                    <div class="border-b border-ultra-ash pb-4">
+                        <span class="font-mono text-[10px] uppercase tracking-widest text-ultra-slate">BAGIAN 01A // IDENTITAS UTAMA</span>
+                        <h2 class="text-xl font-black uppercase tracking-tight mt-0.5">NAMA WEB, DESKRIPSI & HERO</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block font-mono text-[11px] uppercase text-ultra-slate mb-1.5">NAMA WEB / BRAND</label>
+                            <input id="inputBrandName" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-ultra-ash bg-ultra-paper/50 focus:bg-white focus:border-ultra-void focus:outline-none text-sm font-semibold" placeholder="ROBLOX CONDO">
+                        </div>
+                        <div>
+                            <label class="block font-mono text-[11px] uppercase text-ultra-slate mb-1.5">SUB-JUDUL / EDISI</label>
+                            <input id="inputEditionLabel" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-ultra-ash bg-ultra-paper/50 focus:bg-white focus:border-ultra-void focus:outline-none font-mono text-xs" placeholder="ROBLOX CONDO EDITION">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block font-mono text-[11px] uppercase text-ultra-slate mb-1.5">JUDUL HERO BARIS 1</label>
+                            <input id="inputHeroLine1" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-ultra-ash bg-ultra-paper/50 focus:bg-white focus:border-ultra-void focus:outline-none text-sm font-bold uppercase" placeholder="WELCOME TO">
+                        </div>
+                        <div>
+                            <label class="block font-mono text-[11px] uppercase text-ultra-slate mb-1.5">JUDUL HERO BARIS 2</label>
+                            <input id="inputHeroLine2" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-ultra-ash bg-ultra-paper/50 focus:bg-white focus:border-ultra-void focus:outline-none text-sm font-bold uppercase" placeholder="ROBLOX CONDO - PLACE">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-mono text-[11px] uppercase text-ultra-slate mb-1.5">DESKRIPSI UTAMA WEB</label>
+                        <textarea id="inputHeroDesc" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-ultra-ash bg-ultra-paper/50 focus:bg-white focus:border-ultra-void focus:outline-none text-sm leading-relaxed" placeholder="Deskripsi pengalaman open-world..."></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block font-mono text-[11px] uppercase text-ultra-slate mb-1.5">STATUS SERVER</label>
+                            <input id="inputServerStatus" type="text" class="w-full px-3 py-2 rounded-xl border border-ultra-ash bg-ultra-paper/50 focus:bg-white focus:border-ultra-void focus:outline-none font-mono text-xs">
+                        </div>
+                        <div>
+                            <label class="block font-mono text-[11px] uppercase text-ultra-slate mb-1.5">RATING</label>
+                            <input id="inputRatingLabel" type="text" class="w-full px-3 py-2 rounded-xl border border-ultra-ash bg-ultra-paper/50 focus:bg-white focus:border-ultra-void focus:outline-none font-mono text-xs">
+                        </div>
+                        <div>
+                            <label class="block font-mono text-[11px] uppercase text-ultra-slate mb-1.5">GENRE</label>
+                            <input id="inputGenreLabel" type="text" class="w-full px-3 py-2 rounded-xl border border-ultra-ash bg-ultra-paper/50 focus:bg-white focus:border-ultra-void focus:outline-none font-mono text-xs">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-white border border-ultra-ash rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <div class="border-b border-ultra-ash pb-4">
+                            <span class="font-mono text-[10px] uppercase tracking-widest text-ultra-slate">PRATINJAU TEKS HERO</span>
+                            <h3 class="text-lg font-black uppercase tracking-tight mt-0.5">RINGKASAN TEKS WEB</h3>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-ultra-slate">
+                            <span id="previewServerStatusText" class="px-2.5 py-1 rounded-full bg-ultra-paper border border-ultra-ash">SERVER STATUS: ONLINE (248/330 PLAYERS)</span>
+                            <span id="previewRatingText">RATING: 18+ MATURE</span>
+                        </div>
+                        <div class="p-4 rounded-xl bg-ultra-paper/70 border border-ultra-ash space-y-2">
+                            <div id="previewHeroLine1Text" class="text-2xl font-black uppercase tracking-tight leading-none text-ultra-void">WELCOME TO</div>
+                            <div id="previewHeroLine2Text" class="text-xl font-black uppercase tracking-tight leading-none text-ultra-silver">ROBLOX CONDO - PLACE</div>
+                            <p id="previewHeroDescText" class="text-xs text-ultra-slate leading-relaxed pt-2">Deskripsi web...</p>
+                        </div>
+                    </div>
+                    <div class="font-mono text-[11px] text-ultra-slate border-t border-ultra-ash pt-3 flex items-center justify-between">
+                        <span>LOGO BRAND</span>
+                        <span class="font-bold text-ultra-void">ROBLOX (TETAP)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             TAB 02: MP4 VIDEO URL MANAGER
+             ===================================================================== -->
+        <section id="panel-media" class="tab-panel hidden space-y-6">
+            <div class="bg-white border border-ultra-ash rounded-2xl p-5 sm:p-6 space-y-5">
+                <div class="flex items-center justify-between border-b border-ultra-ash pb-4">
+                    <div>
+                        <span class="font-mono text-[10px] uppercase tracking-widest text-ultra-slate">BAGIAN 02 // VIDEO TRAILER UTAMA</span>
+                        <h2 class="text-xl font-black uppercase tracking-tight mt-0.5">TAMBAH / UBAH URL VIDEO (.MP4)</h2>
+                    </div>
+                    <span id="mp4StatusBadge" class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-ultra-paper border border-ultra-ash uppercase">MEMERIKSA URL</span>
+                </div>
+
+                <div>
+                    <label class="block font-mono text-[11px] uppercase text-ultra-slate mb-1.5">URL LANGSUNG VIDEO MP4 (HTTPS://...MP4)</label>
+                    <input id="inputMp4Url" type="url" class="w-full px-3.5 py-2.5 rounded-xl border border-ultra-ash bg-ultra-paper/50 focus:bg-white focus:border-ultra-void focus:outline-none font-mono text-xs" placeholder="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4">
+                    <p class="font-mono text-[10px] text-ultra-slate mt-1.5">Masukkan tautan langsung file <code class="font-bold">.mp4</code> atau pilih URL contoh cepat di bawah:</p>
+                </div>
+
+                <!-- Quick Preset MP4 URLs -->
+                <div class="space-y-1.5">
+                    <span class="font-mono text-[10px] uppercase text-ultra-slate block">PILIH URL CONTOH .MP4 CEPAT:</span>
+                    <div class="flex flex-wrap gap-2 font-mono text-[10px]">
+                        <button type="button" data-preset-mp4="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" class="preset-mp4-btn px-3 py-1.5 rounded-lg border border-ultra-ash bg-ultra-paper hover:bg-ultra-void hover:text-white transition-colors cursor-pointer">
+                            MP4 #1 // FOR BIGGER BLAZES
+                        </button>
+                        <button type="button" data-preset-mp4="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" class="preset-mp4-btn px-3 py-1.5 rounded-lg border border-ultra-ash bg-ultra-paper hover:bg-ultra-void hover:text-white transition-colors cursor-pointer">
+                            MP4 #2 // FOR BIGGER ESCAPES
+                        </button>
+                        <button type="button" data-preset-mp4="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4" class="preset-mp4-btn px-3 py-1.5 rounded-lg border border-ultra-ash bg-ultra-paper hover:bg-ultra-void hover:text-white transition-colors cursor-pointer">
+                            MP4 #3 // FOR BIGGER FUN
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Video Player Preview -->
+                <div class="relative aspect-video w-full max-w-4xl rounded-xl overflow-hidden border border-ultra-ash bg-ultra-paper">
+                    <video id="adminVideoPreview" class="w-full h-full object-cover grayscale contrast-125" controls loop muted playsinline>
+                        <source id="adminVideoSource" src="" type="video/mp4">
+                    </video>
+                    <div id="adminVideoFallbackBox" class="hidden absolute inset-0 flex flex-col items-center justify-center p-4 text-center bg-ultra-paper/95">
+                        <i data-lucide="video-off" class="w-8 h-8 text-ultra-slate mb-2"></i>
+                        <p class="font-mono text-xs font-bold text-ultra-void uppercase">URL MP4 BELUM DAPAT DIPUTAR</p>
+                        <p class="text-xs text-ultra-slate mt-1 max-w-sm">Pastikan URL berakhiran <code class="font-mono">.mp4</code>, dapat diakses publik (CORS/HTTPS), atau klik salah satu tombol contoh MP4 di atas.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             TAB 03: ROBLOX MAPS MANAGER (URL PHOTO + URL SERVER)
+             ===================================================================== -->
+        <section id="panel-maps" class="tab-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-ultra-ash rounded-2xl p-5">
+                <div>
+                    <span class="font-mono text-[10px] uppercase tracking-widest text-ultra-slate block">BAGIAN 03 // DAFTAR MAP (ROBLOX_MAPS)</span>
+                    <h2 class="text-xl font-black uppercase tracking-tight">UBAH FOTO MAP (URL) & LINK SERVER</h2>
+                </div>
+                <button type="button" id="addNewMapBtn" class="px-4 py-2.5 rounded-xl bg-ultra-void hover:bg-ultra-charcoal text-white font-mono text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer shrink-0">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>TAMBAH MAP BARU</span>
+                </button>
+            </div>
+
+            <!-- Maps List -->
+            <div id="mapsEditorList" class="space-y-4"></div>
+        </section>
+
+        <!-- =====================================================================
+             TAB 04: AUTOMATIC VERCEL DEPLOYMENT ENGINE
+             ===================================================================== -->
+        <section id="panel-vercel" class="tab-panel hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Kolom Kiri: Form Token & Domain -->
+                <div class="lg:col-span-6 bg-white border border-ultra-ash rounded-2xl p-5 sm:p-6 space-y-5">
+                    <div class="flex items-center justify-between border-b border-ultra-ash pb-4">
+                        <div>
+                            <span class="font-mono text-[10px] uppercase tracking-widest text-ultra-slate block">VERCEL REST API V13</span>
+                            <h2 class="text-xl font-black uppercase tracking-tight mt-0.5">DEPLOY OTOMATIS KE VERCEL</h2>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-md bg-ultra-paper border border-ultra-ash font-mono text-[10px] font-bold">1 TOKEN + NAMA DOMAIN</span>
+                    </div>
+
+                    <div>
+                        <label class="block font-mono text-[11px] uppercase text-ultra-slate mb-1.5">TOKEN VERCEL (1 TOKEN SAJA)</label>
+                        <div class="relative flex items-center">
+                            <input id="inputVercelToken" type="password" class="w-full pr-11 pl-3.5 py-2.5 rounded-xl border border-ultra-ash bg-ultra-paper/50 focus:bg-white focus:border-ultra-void focus:outline-none font-mono text-xs" placeholder="vercel_token_xxxxxxxxxxxx">
+                            <button type="button" id="toggleTokenVisibilityBtn" title="Tampilkan / Sembunyikan Token" class="absolute right-3 text-ultra-slate hover:text-ultra-void cursor-pointer">
+                                <i data-lucide="eye" id="tokenEyeIcon" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div class="mt-2 p-2.5 rounded-xl bg-ultra-paper/80 border border-ultra-ash flex flex-wrap items-center justify-between gap-2">
+                            <span id="presetVercelTokenValue" class="font-mono text-[11px] text-ultra-void select-all break-all">vcp_1KzJ39GCcWhBglvV5qLmK1p1u4qTBwBE631ioW4z1QXAdfj0a10T6c1C</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" id="usePresetTokenBtn" class="px-2.5 py-1 rounded-lg border border-ultra-ash bg-white hover:bg-ultra-paper text-ultra-void font-mono text-[10px] font-bold uppercase flex items-center gap-1 transition-colors cursor-pointer">
+                                    <i data-lucide="corner-down-left" class="w-3 h-3"></i>
+                                    <span>PAKAI</span>
+                                </button>
+                                <button type="button" id="copyPresetTokenBtn" class="px-2.5 py-1 rounded-lg bg-ultra-void hover:bg-ultra-charcoal text-white font-mono text-[10px] font-bold uppercase flex items-center gap-1 transition-colors cursor-pointer">
+                                    <i data-lucide="copy" class="w-3 h-3"></i>
+                                    <span>SALIN TOKEN</span>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="font-mono text-[10px] text-ultra-slate mt-1">Masukkan 1 token dari Vercel Dashboard → Account Settings → Tokens.</p>
+                    </div>
+
+                    <div>
+                        <label class="block font-mono text-[11px] uppercase text-ultra-slate mb-1.5">NAMA DOMAIN (SUBDOMAIN .VERCEL.APP ATAU DOMAIN KUSTOM)</label>
+                        <input id="inputVercelDomain" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-ultra-ash bg-ultra-paper/50 focus:bg-white focus:border-ultra-void focus:outline-none font-mono text-xs" placeholder="roblox-condo.vercel.app atau condo-saya.com">
+                        <p id="domainDerivedInfo" class="font-mono text-[10px] text-ultra-slate mt-1">Proyek Vercel otomatis: <span class="font-bold text-ultra-void">roblox-condo-edition</span></p>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-ultra-paper border border-ultra-ash space-y-2">
+                        <div class="flex items-center justify-between font-mono text-[11px] font-bold uppercase">
+                            <span>FILE YANG DIKIRIM KE VERCEL</span>
+                            <span id="bundleFileCount">2 FILE</span>
+                        </div>
+                        <ul id="bundleFileList" class="font-mono text-[11px] text-ultra-slate space-y-1">
+                            <li>• <span class="text-ultra-void font-semibold">index.html</span> (nama web, deskripsi, URL MP4 & foto)</li>
+                            <li>• <span class="text-ultra-void font-semibold">maps-config.js</span> (WEB_SHARE_CONFIG & ROBLOX_MAPS berbasis URL)</li>
+                        </ul>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                        <button type="button" id="startVercelDeployBtn" class="flex-1 py-3 px-5 rounded-xl bg-ultra-void hover:bg-ultra-charcoal text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer">
+                            <i data-lucide="rocket" class="w-4 h-4"></i>
+                            <span>DEPLOY KE VERCEL SEKARANG</span>
+                        </button>
+                        <button type="button" id="cancelDeployPollBtn" class="hidden py-3 px-4 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                            <i data-lucide="square" class="w-3.5 h-3.5"></i>
+                            <span>BATALKAN</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Status Deploy & Daftar Proyek di Vercel -->
+                <div class="lg:col-span-6 bg-white border border-ultra-ash rounded-2xl p-5 sm:p-6 flex flex-col space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ultra-ash pb-4">
+                        <div>
+                            <span class="font-mono text-[10px] uppercase tracking-widest text-ultra-slate block">MANAJEMEN PROYEK VERCEL</span>
+                            <h3 class="text-lg font-black uppercase tracking-tight">DAFTAR PROYEK DI VERCEL</h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="deployBadge" class="px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase bg-ultra-paper border border-ultra-ash text-ultra-slate">
+                                SIAP / IDLE
+                            </span>
+                            <button type="button" id="refreshVercelProjectsBtn" title="Muat Ulang Daftar Proyek" class="px-3 py-1.5 rounded-lg border border-ultra-ash bg-ultra-paper hover:bg-ultra-void hover:text-white text-ultra-void font-mono text-[10px] font-bold uppercase flex items-center gap-1.5 transition-colors cursor-pointer">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                <span>REFRESH</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="deploymentUrlCard" class="hidden p-4 rounded-xl border border-ultra-void bg-ultra-paper/60 space-y-2">
+                        <span class="font-mono text-[10px] uppercase text-ultra-slate block">URL LIVE DEPLOYMENT VERCEL</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <a id="deploymentLiveLink" href="#" target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-bold text-ultra-void underline truncate"></a>
+                            <button type="button" id="copyDeployUrlBtn" class="px-2.5 py-1 rounded-lg bg-ultra-void text-white font-mono text-[10px] uppercase shrink-0 cursor-pointer">SALIN URL</button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-mono text-[10px] uppercase tracking-widest text-ultra-slate">PROYEK AKTIF</span>
+                            <span id="vercelProjectsCountBadge" class="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-ultra-paper border border-ultra-ash text-ultra-slate">0 PROYEK</span>
+                        </div>
+                        <div id="vercelProjectsList" class="min-h-[260px] max-h-[420px] rounded-xl bg-ultra-paper/60 border border-ultra-ash p-3 overflow-y-auto space-y-2">
+                            <div class="text-center py-10 px-4 font-mono text-xs text-ultra-slate">
+                                Masukkan <span class="font-bold text-ultra-void">Token Vercel</span> lalu klik <span class="font-bold text-ultra-void">REFRESH</span> atau deploy untuk melihat daftar proyek.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="border-t border-ultra-ash bg-white py-6 px-4 sm:px-8 mt-12">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 font-mono text-[11px] text-ultra-slate">
+            <div>ROBLOX CONDO ADMIN PANEL // MODE URL MP4 & FOTO</div>
+            <div>KOMPATIBEL DENGAN INDEX.HTML, MAPS-CONFIG.JS & VERCEL API</div>
+        </div>
+    </footer>
+
+    <!-- ================= TOAST BANNER ================= -->
+    <div id="toastBanner" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-ultra-void text-white px-4 py-3 rounded-xl shadow-xl border border-ultra-charcoal flex items-center gap-2.5">
+            <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="toastMsg" class="font-mono text-xs tracking-wide">Notifikasi sistem</span>
+        </div>
+    </div>
+
+    <!-- ================= LIVE PREVIEW MODAL ================= -->
+    <div id="livePreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-6" role="dialog" aria-modal="true" aria-label="Pratinjau Langsung">
+        <div id="livePreviewBackdrop" class="fixed inset-0 bg-ultra-void/75 backdrop-blur-sm"></div>
+        <div class="relative z-10 w-full max-w-6xl h-[90vh] sm:h-[86vh] bg-white border border-ultra-ash rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="bg-ultra-paper border-b border-ultra-ash px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-ultra-void"></span>
+                    <span class="font-mono text-xs font-bold uppercase text-ultra-void">PRATINJAU LANGSUNG</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-1 bg-white border border-ultra-ash rounded-lg p-0.5 font-mono text-[10px] uppercase">
+                        <button type="button" id="previewDesktopBtn" class="px-2.5 py-1 rounded-md bg-ultra-void text-white cursor-pointer">DESKTOP</button>
+                        <button type="button" id="previewMobileBtn" class="px-2.5 py-1 rounded-md text-ultra-slate hover:text-ultra-void cursor-pointer">MOBILE</button>
+                    </div>
+                    <button type="button" id="closePreviewBtn" aria-label="Tutup Pratinjau" class="p-1.5 rounded-lg border border-ultra-ash bg-white hover:bg-ultra-void hover:text-white text-ultra-void transition-colors cursor-pointer">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="flex-1 bg-ultra-paper p-2 sm:p-4 flex items-center justify-center overflow-hidden">
+                <div id="previewFrameWrapper" class="w-full h-full transition-all duration-300 bg-white border border-ultra-ash rounded-xl overflow-hidden shadow-inner">
+                    <iframe id="livePreviewIframe" title="Live Preview Frame" class="w-full h-full border-0 bg-white"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= APPLICATION LOGIC ================= -->
+    <script>
+        function safeIcons() {
+            if (typeof window.lucide !== 'undefined' && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+        safeIcons();
+
+        const STORAGE_KEY = 'ROBLOX_CONDO_ADMIN_URL_STATE_V2';
+
+        const PRESET_MAP_PHOTOS = [
+            'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80'
+        ];
+
+        const DEFAULT_STATE = {
+            brandName: 'ROBLOX CONDO',
+            editionLabel: 'ROBLOX CONDO EDITION',
+            heroLine1: 'WELCOME TO',
+            heroLine2: 'ROBLOX CONDO - PLACE',
+            heroDesc: "Welcome. Did you know that Roblox has maps where you can do anything you want to your female character? If you didn't, come join one of the servers below.",
+            serverStatus: 'SERVER STATUS: ONLINE (248/330 PLAYERS)',
+            ratingLabel: 'RATING: 18+ MATURE',
+            genreLabel: 'GENRE: SEX AND HARDCORE',
+            ogTitle: 'ROBLOX CONDO - ROBLOX CONDO EDITION',
+            ogDesc: "Welcome. Did you know that Roblox has maps where you can do anything you want to your female character? If you didn't, come join one of the servers below.",
+            mp4Url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+            maps: [
+                {
+                    id: 'MAP-01',
+                    code: 'MEET A NEKO',
+                    title: 'MEET A NEKO: CONDO',
+                    players: '128 / 150 ONLINE',
+                    image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80',
+                    url: 'https://roblox.com.ms/games/14153443454/Meet-a-neko?privateServerLinkCode=22821107034477833175975072009363'
+                },
+                {
+                    id: 'MAP-02',
+                    code: 'TALK TO AI MIMI',
+                    title: 'TALK WITH MIMI: BEST GAMES',
+                    players: '94 / 100 ONLINE',
+                    image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80',
+                    url: 'https://roblox.com.ms/games/135402310967020/Talk-to-AI-Mimi?privateServerLinkCode=22821107034477833175975072009363'
+                },
+                {
+                    id: 'MAP-03',
+                    code: 'TALK TO AI MIMI',
+                    title: 'TALK WITH MIMI: SPECIAL GAMES',
+                    players: '62 / 80 ONLINE',
+                    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80',
+                    url: 'https://roblox.com.ms/games/14153443454/Meet-a-neko?privateServerLinkCode=22821107034477833175975072009363'
+                }
+            ],
+            vercel: {
+                token: '',
+                domain: 'roblox-condo-edition.vercel.app',
+                projectName: 'roblox-condo-edition',
+                target: 'production'
+            }
+        };
+
+        let appState = loadInitialState();
+        let deployPollTimer = null;
+        let activeDeploymentId = null;
+
+        function cloneDefault() {
+            return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+
+        function loadInitialState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return cloneDefault();
+                const parsed = JSON.parse(raw);
+                return {
+                    ...cloneDefault(),
+                    ...parsed,
+                    maps: Array.isArray(parsed.maps) && parsed.maps.length > 0 ? parsed.maps : cloneDefault().maps,
+                    vercel: { ...cloneDefault().vercel, ...(parsed.vercel || {}) }
+                };
+            } catch (err) {
+                return cloneDefault();
+            }
+        }
+
+        function saveStateToLocal(silent = false) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                const syncEl = document.getElementById('statStorageSync');
+                if (syncEl) syncEl.textContent = 'TERSIMPAN LOKAL';
+                if (!silent) showToast('Semua pengaturan URL berhasil disimpan', 'success');
+            } catch (err) {
+                showToast('Gagal menyimpan ke localStorage', 'warn');
+            }
+        }
+
+        // =====================================================================
+        // TOAST HELPER
+        // =====================================================================
+        let toastTimeout = null;
+        function showToast(message, type = 'info') {
+            const banner = document.getElementById('toastBanner');
+            const msgEl = document.getElementById('toastMsg');
+            const dotEl = document.getElementById('toastDot');
+            if (!banner || !msgEl) return;
+
+            msgEl.textContent = message;
+            if (dotEl) {
+                dotEl.className = 'w-2 h-2 rounded-full shrink-0 ' + (
+                    type === 'error' ? 'bg-rose-400' :
+                    type === 'warn' ? 'bg-amber-300' : 'bg-emerald-400'
+                );
+            }
+            banner.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.add('translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+
+        // =====================================================================
+        // TAB NAVIGATION
+        // =====================================================================
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetTab = btn.getAttribute('data-tab');
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                document.querySelectorAll('.tab-panel').forEach(panel => {
+                    panel.classList.toggle('hidden', panel.id !== `panel-${targetTab}`);
+                });
+
+                if (targetTab === 'vercel') {
+                    refreshBundleSummary();
+                }
+                safeIcons();
+            });
+        });
+
+        // =====================================================================
+        // SYNC FORM INPUTS <-> APP STATE
+        // =====================================================================
+        function setElementValueSafe(id, val = '') {
+            const el = document.getElementById(id);
+            if (el && 'value' in el) {
+                el.value = val;
+            }
+        }
+
+        function setElementTextSafe(id, text = '') {
+            const el = document.getElementById(id);
+            if (el) {
+                el.textContent = text;
+            }
+        }
+
+        function populateInputsFromState() {
+            setElementValueSafe('inputBrandName', appState.brandName);
+            setElementValueSafe('inputEditionLabel', appState.editionLabel);
+            setElementValueSafe('inputHeroLine1', appState.heroLine1);
+            setElementValueSafe('inputHeroLine2', appState.heroLine2);
+            setElementValueSafe('inputHeroDesc', appState.heroDesc);
+            setElementValueSafe('inputServerStatus', appState.serverStatus);
+            setElementValueSafe('inputRatingLabel', appState.ratingLabel);
+            setElementValueSafe('inputGenreLabel', appState.genreLabel);
+
+            setElementValueSafe('inputMp4Url', appState.mp4Url);
+
+            setElementValueSafe('inputVercelToken', appState.vercel.token);
+            setElementValueSafe('inputVercelDomain', appState.vercel.domain || `${appState.vercel.projectName}.vercel.app`);
+            updateDomainDerivedUI();
+
+            updatePreviewsAndStats();
+            renderMapsEditor();
+            refreshBundleSummary();
+        }
+
+        function isValidHttpUrl(str) {
+            if (!str) return false;
+            try {
+                const parsed = new URL(str.trim());
+                return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function updatePreviewsAndStats() {
+            setElementTextSafe('headerBrandPreview', appState.brandName || 'ROBLOX CONDO');
+            setElementTextSafe('statMapCount', `${appState.maps.length} MAP`);
+            setElementTextSafe('statVideoMode', isValidHttpUrl(appState.mp4Url) ? 'URL .MP4 VALID' : 'CEK URL MP4');
+
+            setElementTextSafe('previewServerStatusText', appState.serverStatus);
+            setElementTextSafe('previewRatingText', appState.ratingLabel);
+            setElementTextSafe('previewHeroLine1Text', appState.heroLine1);
+            setElementTextSafe('previewHeroLine2Text', appState.heroLine2);
+            setElementTextSafe('previewHeroDescText', appState.heroDesc);
+
+            const videoEl = document.getElementById('adminVideoPreview');
+            const sourceEl = document.getElementById('adminVideoSource');
+            const fallbackBox = document.getElementById('adminVideoFallbackBox');
+            const mp4Badge = document.getElementById('mp4StatusBadge');
+            const mp4UrlClean = appState.mp4Url ? appState.mp4Url.trim() : '';
+
+            if (videoEl && sourceEl) {
+                if (isValidHttpUrl(mp4UrlClean)) {
+                    if (mp4Badge) mp4Badge.textContent = 'MEMUAT .MP4...';
+                    sourceEl.src = mp4UrlClean;
+                    videoEl.load();
+                    videoEl.onerror = () => {
+                        if (fallbackBox) fallbackBox.classList.remove('hidden');
+                        if (mp4Badge) mp4Badge.textContent = 'GAGAL DIMUAT';
+                    };
+                    videoEl.onloadeddata = () => {
+                        if (fallbackBox) fallbackBox.classList.add('hidden');
+                        if (mp4Badge) mp4Badge.textContent = 'MP4 SIAP DIPUTAR';
+                    };
+                } else {
+                    sourceEl.src = '';
+                    videoEl.load();
+                    if (fallbackBox) fallbackBox.classList.remove('hidden');
+                    if (mp4Badge) mp4Badge.textContent = 'URL TIDAK VALID';
+                }
+            }
+
+            refreshBundleSummary();
+        }
+
+        const generalBindings = [
+            ['inputBrandName', 'brandName'],
+            ['inputEditionLabel', 'editionLabel'],
+            ['inputHeroLine1', 'heroLine1'],
+            ['inputHeroLine2', 'heroLine2'],
+            ['inputHeroDesc', 'heroDesc'],
+            ['inputServerStatus', 'serverStatus'],
+            ['inputRatingLabel', 'ratingLabel'],
+            ['inputGenreLabel', 'genreLabel']
+        ];
+
+        generalBindings.forEach(([inputId, key]) => {
+            const el = document.getElementById(inputId);
+            if (el) {
+                el.addEventListener('input', (e) => {
+                    appState[key] = e.target.value;
+                    updatePreviewsAndStats();
+                });
+            }
+        });
+
+        document.getElementById('inputMp4Url').addEventListener('input', (e) => {
+            appState.mp4Url = e.target.value;
+            updatePreviewsAndStats();
+        });
+
+        document.querySelectorAll('.preset-mp4-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const url = btn.getAttribute('data-preset-mp4');
+                appState.mp4Url = url;
+                document.getElementById('inputMp4Url').value = url;
+                updatePreviewsAndStats();
+                showToast('URL video .MP4 diterapkan', 'success');
+            });
+        });
+
+        // =====================================================================
+        // TAB 03: ROBLOX MAPS EDITOR
+        // =====================================================================
+        function renderMapsEditor() {
+            const container = document.getElementById('mapsEditorList');
+            if (!container) return;
+
+            container.innerHTML = appState.maps.map((map, index) => {
+                const imgSrc = isValidHttpUrl(map.image)
+                    ? map.image.trim()
+                    : `https://placehold.co/800x450/E4E4E7/121214?text=${encodeURIComponent(map.id || 'MAP')}`;
+
+                return `
+                    <div class="bg-white border border-ultra-ash rounded-2xl p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ultra-ash pb-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-1 rounded-md bg-ultra-void text-white font-mono text-[11px] font-bold">#${index + 1}</span>
+                                <span class="font-mono text-xs font-bold text-ultra-void">${escapeHtml(map.id)}</span>
+                                <span class="font-mono text-[11px] text-ultra-slate hidden sm:inline">— ${escapeHtml(map.title)}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="moveMap(${index}, -1)" ${index === 0 ? 'disabled' : ''} title="Naikkan"
+                                    class="p-2 rounded-lg border border-ultra-ash bg-ultra-paper hover:bg-ultra-ash disabled:opacity-35 text-ultra-void cursor-pointer">
+                                    <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button type="button" onclick="moveMap(${index}, 1)" ${index === appState.maps.length - 1 ? 'disabled' : ''} title="Turunkan"
+                                    class="p-2 rounded-lg border border-ultra-ash bg-ultra-paper hover:bg-ultra-ash disabled:opacity-35 text-ultra-void cursor-pointer">
+                                    <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button type="button" onclick="duplicateMap(${index})" title="Duplikat Map"
+                                    class="p-2 rounded-lg border border-ultra-ash bg-ultra-paper hover:bg-ultra-ash text-ultra-void cursor-pointer">
+                                    <i data-lucide="copy-plus" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button type="button" onclick="deleteMap(${index})" title="Hapus Map"
+                                    class="p-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                            <div class="lg:col-span-4 space-y-2.5">
+                                <div class="aspect-video w-full rounded-xl overflow-hidden border border-ultra-ash bg-ultra-paper">
+                                    <img src="${escapeAttr(imgSrc)}"
+                                        onerror="this.onerror=null;this.src='https://placehold.co/800x450/E4E4E7/121214?text=URL+FOTO+GAGAL';"
+                                        alt="${escapeAttr(map.title)}"
+                                        class="w-full h-full object-cover grayscale contrast-110">
+                                </div>
+                                <div>
+                                    <label class="block font-mono text-[10px] uppercase text-ultra-slate mb-1">URL FOTO MAP (HTTPS://...)</label>
+                                    <input type="url" value="${escapeAttr(map.image)}"
+                                        oninput="updateMapField(${index}, 'image', this.value)"
+                                        placeholder="https://.../foto-map.jpg"
+                                        class="w-full px-3 py-2 rounded-lg border border-ultra-ash bg-ultra-paper/50 focus:bg-white focus:border-ultra-void focus:outline-none font-mono text-[11px]">
+                                </div>
+                                <div class="flex flex-wrap gap-1 font-mono text-[9px]">
+                                    ${PRESET_MAP_PHOTOS.map((pUrl, pIdx) => `
+                                        <button type="button" onclick="updateMapField(${index}, 'image', '${pUrl}')"
+                                            class="px-2 py-1 rounded border border-ultra-ash bg-ultra-paper hover:bg-ultra-void hover:text-white transition-colors cursor-pointer">
+                                            FOTO #${pIdx + 1}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div>
+                                    <label class="block font-mono text-[10px] uppercase text-ultra-slate mb-1">KODE / ID MAP</label>
+                                    <input type="text" value="${escapeAttr(map.id)}"
+                                        oninput="updateMapField(${index}, 'id', this.value)"
+                                        class="w-full px-3 py-2 rounded-lg border border-ultra-ash bg-ultra-paper/50 focus:bg-white focus:border-ultra-void focus:outline-none font-mono text-xs">
+                                </div>
+                                <div>
+                                    <label class="block font-mono text-[10px] uppercase text-ultra-slate mb-1">KATEGORI / KODE LABEL</label>
+                                    <input type="text" value="${escapeAttr(map.code)}"
+                                        oninput="updateMapField(${index}, 'code', this.value)"
+                                        class="w-full px-3 py-2 rounded-lg border border-ultra-ash bg-ultra-paper/50 focus:bg-white focus:border-ultra-void focus:outline-none font-mono text-xs">
+                                </div>
+                                <div>
+                                    <label class="block font-mono text-[10px] uppercase text-ultra-slate mb-1">NAMA / JUDUL MAP</label>
+                                    <input type="text" value="${escapeAttr(map.title)}"
+                                        oninput="updateMapField(${index}, 'title', this.value)"
+                                        class="w-full px-3 py-2 rounded-lg border border-ultra-ash bg-ultra-paper/50 focus:bg-white focus:border-ultra-void focus:outline-none text-sm font-bold">
+                                </div>
+                                <div>
+                                    <label class="block font-mono text-[10px] uppercase text-ultra-slate mb-1">STATUS PEMAIN</label>
+                                    <input type="text" value="${escapeAttr(map.players)}"
+                                        oninput="updateMapField(${index}, 'players', this.value)"
+                                        class="w-full px-3 py-2 rounded-lg border border-ultra-ash bg-ultra-paper/50 focus:bg-white focus:border-ultra-void focus:outline-none font-mono text-xs">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block font-mono text-[10px] uppercase text-ultra-slate mb-1">URL SERVER / GAME TUJUAN</label>
+                                    <input type="url" value="${escapeAttr(map.url)}"
+                                        oninput="updateMapField(${index}, 'url', this.value)"
+                                        placeholder="https://roblox.com.ms/games/..."
+                                        class="w-full px-3 py-2 rounded-lg border border-ultra-ash bg-ultra-paper/50 focus:bg-white focus:border-ultra-void focus:outline-none font-mono text-xs">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            safeIcons();
+        }
+
+        function updateMapField(index, field, value) {
+            if (!appState.maps[index]) return;
+            appState.maps[index][field] = value;
+            updatePreviewsAndStats();
+            if (field === 'image') {
+                renderMapsEditor();
+            }
+        }
+
+        function duplicateMap(index) {
+            const source = appState.maps[index];
+            if (!source) return;
+            const nextNum = appState.maps.length + 1;
+            const copy = JSON.parse(JSON.stringify(source));
+            copy.id = `MAP-${String(nextNum).padStart(2, '0')}`;
+            copy.title = `${source.title} (COPY)`;
+            appState.maps.splice(index + 1, 0, copy);
+            renderMapsEditor();
+            updatePreviewsAndStats();
+            showToast('Map berhasil diduplikat', 'success');
+        }
+
+        function moveMap(index, delta) {
+            const targetIdx = index + delta;
+            if (targetIdx < 0 || targetIdx >= appState.maps.length) return;
+            const temp = appState.maps[index];
+            appState.maps[index] = appState.maps[targetIdx];
+            appState.maps[targetIdx] = temp;
+            renderMapsEditor();
+            updatePreviewsAndStats();
+        }
+
+        function deleteMap(index) {
+            if (appState.maps.length <= 1) {
+                showToast('Minimal harus ada 1 map aktif', 'warn');
+                return;
+            }
+            appState.maps.splice(index, 1);
+            renderMapsEditor();
+            updatePreviewsAndStats();
+            showToast('Map dihapus', 'info');
+        }
+
+        document.getElementById('addNewMapBtn').addEventListener('click', () => {
+            const nextNum = appState.maps.length + 1;
+            const padded = String(nextNum).padStart(2, '0');
+            const presetPhoto = PRESET_MAP_PHOTOS[(nextNum - 1) % PRESET_MAP_PHOTOS.length];
+            appState.maps.push({
+                id: `MAP-${padded}`,
+                code: 'CONDO SERVER',
+                title: `CONDO MAP BARU ${padded}`,
+                players: '45 / 100 ONLINE',
+                image: presetPhoto,
+                url: 'https://roblox.com.ms/games/14153443454/Meet-a-neko?privateServerLinkCode=22821107034477833175975072009363'
+            });
+            renderMapsEditor();
+            updatePreviewsAndStats();
+            showToast(`Menambahkan MAP-${padded} dengan URL foto`, 'success');
+        });
+
+        // =====================================================================
+        // GENERATE MAPS-CONFIG.JS & FULL INDEX.HTML
+        // =====================================================================
+        function buildMapsConfigJsContent() {
+            const shareObj = {
+                title: appState.ogTitle,
+                description: appState.ogDesc,
+                mp4Url: appState.mp4Url.trim()
+            };
+
+            return `// =====================================================================
+// GENERATED BY ROBLOX CONDO ADMIN PANEL (URL MEDIA MODE)
+// =====================================================================
+
+const WEB_SHARE_CONFIG = ${JSON.stringify(shareObj, null, 4)};
+
+const ROBLOX_MAPS = ${JSON.stringify(appState.maps, null, 4)};
+`;
+        }
+
+        function buildFullIndexHtmlContent(inlineConfig = false) {
+            const mapsConfigScriptTag = inlineConfig
+                ? `<script>\n${buildMapsConfigJsContent()}\n<\/script>`
+                : `<script src="maps-config.js"><\/script>`;
+
+            return `<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${escapeHtml(appState.brandName)} - ${escapeHtml(appState.editionLabel)}</title>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="${escapeAttr(appState.ogTitle)}">
+    <meta property="og:description" content="${escapeAttr(appState.ogDesc)}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${escapeAttr(appState.ogTitle)}">
+    <meta name="twitter:description" content="${escapeAttr(appState.ogDesc)}">
+    <script src="https://cdn.tailwindcss.com"><\/script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Mogra&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"><\/script>
+    <script>
+        if (typeof window.tailwind !== 'undefined') {
+            window.tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'sans-serif'],
+                            mono: ['Space Mono', 'monospace'],
+                            mogra: ['Mogra', 'cursive'],
+                        },
+                        colors: {
+                            ultra: {
+                                white: '#FAFAFA',
+                                paper: '#F2F2F2',
+                                ash: '#E4E4E7',
+                                silver: '#A1A1AA',
+                                slate: '#52525B',
+                                charcoal: '#27272A',
+                                void: '#121214',
+                            }
+                        }
+                    }
+                }
+            };
+        }
+    <\/script>
+    <style>
+        body { background-color: #FAFAFA; color: #121214; font-family: 'Inter', sans-serif; }
+        .ultra-card { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease; }
+        .ultra-card:hover { transform: translateY(-4px); border-color: #121214; box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.12); }
+        @keyframes ultraMarquee { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+        .marquee-track { display: flex; width: max-content; animation: ultraMarquee 26s linear infinite; }
+    </style>
+</head>
+<body class="bg-ultra-white text-ultra-void font-sans antialiased overflow-x-hidden">
+    <div id="toastNotification" class="fixed bottom-6 right-6 z-40 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-ultra-void text-white px-5 py-3.5 rounded-xl shadow-xl border border-ultra-charcoal flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+            <span id="toastText" class="font-mono text-xs tracking-wide">System message</span>
+        </div>
+    </div>
+
+    <div id="webviewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-6" role="dialog" aria-modal="true">
+        <div id="webviewBackdrop" class="fixed inset-0 bg-ultra-void/75 backdrop-blur-sm"></div>
+        <div class="relative z-10 w-full max-w-6xl h-[88vh] sm:h-[85vh] bg-white border border-ultra-ash rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="bg-ultra-paper border-b border-ultra-ash px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-ultra-void"></span>
+                <button id="webviewCloseBtn" type="button" class="p-1.5 rounded-lg border border-ultra-ash bg-white hover:bg-ultra-void hover:text-white text-ultra-void cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="bg-white border-b border-ultra-ash px-3 py-2 flex items-center gap-2">
+                <input id="webviewUrlInput" type="text" readonly class="w-full bg-ultra-paper border border-ultra-ash rounded-lg px-3 py-1.5 font-mono text-xs text-ultra-void" value="">
+            </div>
+            <div class="relative flex-1 bg-ultra-paper overflow-hidden">
+                <iframe id="webviewIframe" src="about:blank" title="Map WebView" class="w-full h-full border-0 bg-white" referrerpolicy="no-referrer-when-downgrade" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <header class="sticky top-0 z-30 bg-ultra-white/90 backdrop-blur-xl border-b border-ultra-ash">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+            <a href="#" class="flex items-center gap-2.5 sm:gap-3 group">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-ultra-void text-white flex items-center justify-center p-1.5 overflow-hidden">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current" aria-hidden="true">
+                        <path d="M5.164 0L.16 18.928 18.836 24 23.84 5.072 5.164 0zm8.747 15.354l-5.219-1.417 1.399-5.29 5.22 1.418-1.4 5.289z"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-black tracking-tight text-sm sm:text-lg block leading-none">${escapeHtml(appState.brandName)}</span>
+                    <span class="font-mono text-[9px] sm:text-[10px] tracking-widest text-ultra-slate uppercase">${escapeHtml(appState.editionLabel)}</span>
+                </div>
+            </a>
+            <a href="#play-now" class="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-lg bg-ultra-void text-white hover:bg-ultra-charcoal text-[11px] sm:text-xs font-mono uppercase tracking-wider flex items-center gap-1.5">
+                <span>JOIN MAP</span>
+                <i data-lucide="arrow-down-right" class="w-3.5 h-3.5"></i>
+            </a>
+        </div>
+    </header>
+
+    <section id="showcase" class="relative pt-6 pb-12 sm:pt-14 sm:pb-20 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-4 mb-5 sm:mb-6 font-mono text-[10px] sm:text-xs text-ultra-slate">
+            <div class="flex items-center gap-2 bg-ultra-paper px-3 py-1.5 rounded-full border border-ultra-ash">
+                <span class="w-2 h-2 rounded-full bg-ultra-void animate-pulse"></span>
+                <span>${escapeHtml(appState.serverStatus)}</span>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-4">
+                <span>${escapeHtml(appState.ratingLabel)}</span>
+                <span>•</span>
+                <span>${escapeHtml(appState.genreLabel)}</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-end mb-8 sm:mb-10">
+            <div class="lg:col-span-8">
+                <h1 class="text-[2.35rem] sm:text-6xl lg:text-7xl font-black tracking-tighter uppercase leading-[0.94] text-ultra-void">
+                    <span class="block">${escapeHtml(appState.heroLine1)}</span>
+                    <span class="block text-ultra-silver mt-1">${escapeHtml(appState.heroLine2)}</span>
+                </h1>
+            </div>
+            <div class="lg:col-span-4">
+                <p class="text-xs sm:text-base text-ultra-slate leading-relaxed mb-4">${escapeHtml(appState.heroDesc)}</p>
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3 font-mono text-[10px] sm:text-xs">
+                    <span class="px-2.5 py-1 bg-ultra-paper border border-ultra-ash rounded-md">60 FPS LOCKED</span>
+                    <span class="px-2.5 py-1 bg-ultra-paper border border-ultra-ash rounded-md">VOICE CHAT 3D</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="videoStage" class="relative w-full aspect-[4/3] sm:aspect-video max-h-[640px] rounded-2xl overflow-hidden border border-ultra-ash bg-ultra-paper shadow-xl">
+            <video id="promoMp4Video" class="w-full h-full object-cover grayscale contrast-125 brightness-95" autoplay loop muted playsinline preload="auto">
+                <source src="${escapeAttr(appState.mp4Url.trim())}" type="video/mp4">
+            </video>
+            <div class="absolute inset-0 pointer-events-none p-3 sm:p-8 flex flex-col justify-between bg-gradient-to-t from-white/75 via-transparent to-white/30">
+                <div class="flex items-center justify-between font-mono text-[10px] sm:text-xs text-ultra-void">
+                    <div class="flex items-center gap-2 bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-lg border border-ultra-ash">
+                        <span class="w-2 h-2 rounded-full bg-ultra-void animate-ping"></span>
+                        <span>LIVE FEED // CAM_01</span>
+                    </div>
+                    <div class="bg-white/85 backdrop-blur-md px-3 py-1 rounded-lg border border-ultra-ash">3840x2160 RAW</div>
+                </div>
+                <div class="pointer-events-auto self-end">
+                    <button id="fullscreenBtn" type="button" class="p-2.5 sm:p-3 rounded-xl border border-ultra-ash bg-white/95 hover:bg-ultra-paper text-ultra-void cursor-pointer">
+                        <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="border-y border-ultra-ash bg-white py-3.5 overflow-hidden select-none">
+        <div class="marquee-track flex whitespace-nowrap font-mono text-[11px] sm:text-xs tracking-[0.22em] uppercase text-ultra-slate">
+            <span class="mx-6">${escapeHtml(appState.brandName)} | ${escapeHtml(appState.editionLabel)}</span>
+            <span class="mx-6 text-ultra-void font-bold">• DIRECT SERVER GATEWAY •</span>
+            <span class="mx-6">${escapeHtml(appState.brandName)} OPEN WORLD</span>
+            <span class="mx-6 text-ultra-void font-bold">• NO WHITELIST REQUIRED •</span>
+            <span class="mx-6">${escapeHtml(appState.brandName)} | ${escapeHtml(appState.editionLabel)}</span>
+            <span class="mx-6 text-ultra-void font-bold">• DIRECT SERVER GATEWAY •</span>
+        </div>
+    </div>
+
+    <section id="play-now" class="py-14 sm:py-24 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-8 sm:mb-12">
+            <div>
+                <span class="font-mono text-[11px] sm:text-xs uppercase tracking-widest px-3 py-1 bg-ultra-paper border border-ultra-ash rounded-full inline-block mb-3">02 // DIRECT SERVER ACCESS</span>
+                <h2 class="font-mogra text-2xl sm:text-5xl tracking-tight uppercase">SELECT SERVER & ENTER CITY</h2>
+            </div>
+            <p class="text-xs sm:text-base text-ultra-slate max-w-md">Choose your server zone below. Click play to open the target URL inside the WebView window.</p>
+        </div>
+        <div id="multiMapGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"></div>
+    </section>
+
+    <footer class="border-t border-ultra-ash bg-white py-10 px-4 sm:px-8">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-ultra-slate">
+            <div><span class="font-bold text-ultra-void">${escapeHtml(appState.brandName)}</span> — INDEPENDENT PROJECT (18+).</div>
+            <div>NOT AFFILIATED WITH ROBLOX CORPORATION.</div>
+        </div>
+    </footer>
+
+    ${mapsConfigScriptTag}
+
+    <script>
+        if (typeof window.lucide !== 'undefined') window.lucide.createIcons();
+        const MAPS_LIST = (typeof ROBLOX_MAPS !== 'undefined' && Array.isArray(ROBLOX_MAPS)) ? ROBLOX_MAPS : [];
+        const modal = document.getElementById('webviewModal');
+        const iframe = document.getElementById('webviewIframe');
+        const urlInput = document.getElementById('webviewUrlInput');
+
+        function showToast(msg) {
+            const t = document.getElementById('toastNotification');
+            document.getElementById('toastText').textContent = msg;
+            t.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => t.classList.add('translate-y-24', 'opacity-0'), 2800);
+        }
+
+        function openMapWebview(idx) {
+            const item = MAPS_LIST[idx];
+            if (!item || !item.url) return;
+            urlInput.value = item.url;
+            iframe.src = item.url;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeMapWebview() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            iframe.src = 'about:blank';
+        }
+
+        function copyMapLink(idx) {
+            const item = MAPS_LIST[idx];
+            if (!item) return;
+            const inp = document.createElement('input');
+            inp.value = item.url;
+            document.body.appendChild(inp);
+            inp.select();
+            document.execCommand('copy');
+            document.body.removeChild(inp);
+            showToast('Server access link copied!');
+        }
+
+        document.getElementById('webviewCloseBtn').addEventListener('click', closeMapWebview);
+        document.getElementById('webviewBackdrop').addEventListener('click', closeMapWebview);
+        document.getElementById('fullscreenBtn').addEventListener('click', () => {
+            const stage = document.getElementById('videoStage');
+            if (!document.fullscreenElement) stage.requestFullscreen().catch(() => {});
+            else document.exitFullscreen().catch(() => {});
+        });
+
+        const grid = document.getElementById('multiMapGrid');
+        grid.innerHTML = MAPS_LIST.map((m, i) => \`
+            <div class="ultra-card group bg-white border border-ultra-ash rounded-2xl overflow-hidden flex flex-col">
+                <div class="relative aspect-video w-full bg-ultra-paper overflow-hidden border-b border-ultra-ash">
+                    <img src="\${m.image}" onerror="this.onerror=null;this.src='https://placehold.co/800x450/E4E4E7/121214?text=' + encodeURIComponent(m.id)" alt="\${m.title}" class="w-full h-full object-cover grayscale contrast-110 group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute top-3 left-3 bg-white/90 px-2.5 py-1 rounded-md border border-ultra-ash font-mono text-[10px] font-bold">\${m.id}</div>
+                    <div class="absolute top-3 right-3 bg-ultra-void/90 text-white px-2.5 py-1 rounded-md font-mono text-[10px]">\${m.players}</div>
+                </div>
+                <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="font-mono text-[10px] text-ultra-slate uppercase mb-1">\${m.code}</div>
+                        <h3 class="text-lg sm:text-xl font-black uppercase tracking-tight mb-2">\${m.title}</h3>
+                        <div class="font-mono text-[10px] text-ultra-slate truncate mb-5">\${m.url}</div>
+                    </div>
+                    <div class="flex items-center gap-2.5 pt-4 border-t border-ultra-ash">
+                        <button type="button" onclick="openMapWebview(\${i})" class="flex-1 py-3 px-4 rounded-xl bg-ultra-void text-white hover:bg-ultra-charcoal font-mono text-xs uppercase flex items-center justify-center gap-2 cursor-pointer">
+                            <span>PLAY NOW</span>
+                            <i data-lucide="monitor-play" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" onclick="copyMapLink(\${i})" class="p-3 rounded-xl border border-ultra-ash bg-ultra-paper hover:bg-ultra-ash text-ultra-void cursor-pointer">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        \`).join('');
+        if (typeof window.lucide !== 'undefined') window.lucide.createIcons();
+    <\/script>
+</body>
+</html>`;
+        }
+
+        function copyTextFallback(text, successMsg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(successMsg, 'success');
+        }
+
+        // =====================================================================
+        // INTERACTIVE LIVE PREVIEW MODAL
+        // =====================================================================
+        const previewModal = document.getElementById('livePreviewModal');
+        const previewIframe = document.getElementById('livePreviewIframe');
+        const previewWrapper = document.getElementById('previewFrameWrapper');
+        const openLivePreviewBtn = document.getElementById('openLivePreviewBtn');
+        const closePreviewBtn = document.getElementById('closePreviewBtn');
+        const livePreviewBackdrop = document.getElementById('livePreviewBackdrop');
+        const previewDesktopBtn = document.getElementById('previewDesktopBtn');
+        const previewMobileBtn = document.getElementById('previewMobileBtn');
+
+        function closeLivePreview() {
+            if (!previewModal) return;
+            previewModal.classList.add('hidden');
+            previewModal.classList.remove('flex');
+            if (previewIframe) previewIframe.srcdoc = '';
+        }
+
+        if (openLivePreviewBtn && previewModal && previewIframe) {
+            openLivePreviewBtn.addEventListener('click', () => {
+                previewIframe.srcdoc = buildFullIndexHtmlContent(true);
+                previewModal.classList.remove('hidden');
+                previewModal.classList.add('flex');
+                safeIcons();
+            });
+        }
+
+        if (closePreviewBtn) {
+            closePreviewBtn.addEventListener('click', closeLivePreview);
+        }
+
+        if (livePreviewBackdrop) {
+            livePreviewBackdrop.addEventListener('click', closeLivePreview);
+        }
+
+        if (previewDesktopBtn && previewMobileBtn && previewWrapper) {
+            previewDesktopBtn.addEventListener('click', () => {
+                previewWrapper.className = 'w-full h-full transition-all duration-300 bg-white border border-ultra-ash rounded-xl overflow-hidden shadow-inner';
+                previewDesktopBtn.className = 'px-2.5 py-1 rounded-md bg-ultra-void text-white cursor-pointer';
+                previewMobileBtn.className = 'px-2.5 py-1 rounded-md text-ultra-slate hover:text-ultra-void cursor-pointer';
+            });
+
+            previewMobileBtn.addEventListener('click', () => {
+                previewWrapper.className = 'w-full max-w-[390px] h-full transition-all duration-300 bg-white border border-ultra-ash rounded-xl overflow-hidden shadow-inner';
+                previewMobileBtn.className = 'px-2.5 py-1 rounded-md bg-ultra-void text-white cursor-pointer';
+                previewDesktopBtn.className = 'px-2.5 py-1 rounded-md text-ultra-slate hover:text-ultra-void cursor-pointer';
+            });
+        }
+
+        // =====================================================================
+        // VERCEL AUTOMATIC DEPLOYMENT ENGINE (1 TOKEN + NAMA DOMAIN)
+        // =====================================================================
+        function normalizeDomainInput(rawDomain = '') {
+            let clean = String(rawDomain || '')
+                .trim()
+                .toLowerCase()
+                .replace(/^https?:\/\//, '')
+                .replace(/\/+$/, '')
+                .split('/')[0];
+
+            if (!clean) {
+                clean = 'roblox-condo-edition.vercel.app';
+            }
+
+            const fullDomain = clean.includes('.') ? clean : `${clean}.vercel.app`;
+            const baseLabel = fullDomain.endsWith('.vercel.app')
+                ? fullDomain.replace(/\.vercel\.app$/, '')
+                : fullDomain.split('.')[0];
+
+            const projectSlug = baseLabel
+                .toLowerCase()
+                .replace(/[^a-z0-9-_]+/g, '-')
+                .replace(/^-+|-+$/g, '')
+                .slice(0, 90) || 'roblox-condo-edition';
+
+            return {
+                fullDomain,
+                projectSlug,
+                isVercelSubdomain: fullDomain.endsWith('.vercel.app')
+            };
+        }
+
+        function updateDomainDerivedUI() {
+            const infoEl = document.getElementById('domainDerivedInfo');
+            if (!infoEl) return;
+            const parsed = normalizeDomainInput(appState.vercel.domain);
+            appState.vercel.projectName = parsed.projectSlug;
+            infoEl.innerHTML = `Target domain: <span class="font-bold text-ultra-void">${escapeHtml(parsed.fullDomain)}</span> • Proyek: <span class="font-bold text-ultra-void">${escapeHtml(parsed.projectSlug)}</span>`;
+        }
+
+        document.getElementById('inputVercelToken').addEventListener('input', (e) => {
+            appState.vercel.token = e.target.value.trim();
+            saveStateToLocal(true);
+            scheduleAutoRefreshProjects();
+        });
+
+        document.getElementById('inputVercelToken').addEventListener('change', (e) => {
+            appState.vercel.token = e.target.value.trim();
+            saveStateToLocal(true);
+            loadVercelProjectsList(true);
+        });
+
+        document.getElementById('inputVercelToken').addEventListener('paste', () => {
+            setTimeout(() => {
+                appState.vercel.token = document.getElementById('inputVercelToken').value.trim();
+                saveStateToLocal(true);
+                loadVercelProjectsList(true);
+            }, 60);
+        });
+
+        document.getElementById('inputVercelDomain').addEventListener('input', (e) => {
+            appState.vercel.domain = e.target.value.trim();
+            updateDomainDerivedUI();
+            saveStateToLocal(true);
+        });
+
+        document.getElementById('toggleTokenVisibilityBtn').addEventListener('click', () => {
+            const inp = document.getElementById('inputVercelToken');
+            const icon = document.getElementById('tokenEyeIcon');
+            const isPass = inp.type === 'password';
+            inp.type = isPass ? 'text' : 'password';
+            icon.setAttribute('data-lucide', isPass ? 'eye-off' : 'eye');
+            safeIcons();
+        });
+
+        const PRESET_VERCEL_TOKEN = 'vcp_1KzJ39GCcWhBglvV5qLmK1p1u4qTBwBE631ioW4z1QXAdfj0a10T6c1C';
+
+        const copyPresetTokenBtn = document.getElementById('copyPresetTokenBtn');
+        if (copyPresetTokenBtn) {
+            copyPresetTokenBtn.addEventListener('click', () => {
+                copyTextFallback(PRESET_VERCEL_TOKEN, 'Token Vercel berhasil disalin');
+            });
+        }
+
+        const usePresetTokenBtn = document.getElementById('usePresetTokenBtn');
+        if (usePresetTokenBtn) {
+            usePresetTokenBtn.addEventListener('click', () => {
+                const tokenInput = document.getElementById('inputVercelToken');
+                if (tokenInput) {
+                    tokenInput.value = PRESET_VERCEL_TOKEN;
+                }
+                appState.vercel.token = PRESET_VERCEL_TOKEN;
+                saveStateToLocal(true);
+                loadVercelProjectsList(true);
+                showToast('Token Vercel diterapkan & daftar proyek dimuat', 'success');
+            });
+        }
+
+        function collectDeploymentFiles() {
+            return [
+                {
+                    file: 'index.html',
+                    data: buildFullIndexHtmlContent(false),
+                    encoding: 'utf-8'
+                },
+                {
+                    file: 'maps-config.js',
+                    data: buildMapsConfigJsContent(),
+                    encoding: 'utf-8'
+                }
+            ];
+        }
+
+        function refreshBundleSummary() {
+            const files = collectDeploymentFiles();
+            const countEl = document.getElementById('bundleFileCount');
+            const listEl = document.getElementById('bundleFileList');
+            if (countEl) {
+                countEl.textContent = `${files.length} FILE`;
+            }
+            if (listEl) {
+                listEl.innerHTML = files.map(f => {
+                    const sizeKb = `${(new Blob([f.data]).size / 1024).toFixed(1)} KB`;
+                    return `<li>• <span class="text-ultra-void font-semibold">${escapeHtml(f.file)}</span> <span class="text-ultra-silver">(${sizeKb}, URL media)</span></li>`;
+                }).join('');
+            }
+        }
+
+        function setDeployStatusUI(label, mode = 'idle') {
+            const badge = document.getElementById('deployBadge');
+            const statEl = document.getElementById('statDeployStatus');
+            if (badge) {
+                badge.textContent = label;
+                badge.className = 'px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase border ' + (
+                    mode === 'success' ? 'bg-emerald-50 border-emerald-300 text-emerald-800' :
+                    mode === 'error' ? 'bg-rose-50 border-rose-300 text-rose-800' :
+                    mode === 'building' ? 'bg-amber-50 border-amber-300 text-amber-800' :
+                    'bg-ultra-paper border-ultra-ash text-ultra-slate'
+                );
+            }
+            if (statEl) {
+                statEl.textContent = label;
+                statEl.className = 'text-xs font-bold font-mono uppercase block mt-1 ' + (
+                    mode === 'success' ? 'text-emerald-700' :
+                    mode === 'error' ? 'text-rose-700' :
+                    mode === 'building' ? 'text-amber-700' :
+                    'text-ultra-slate'
+                );
+            }
+        }
+
+        function stopDeploymentPolling() {
+            if (deployPollTimer) {
+                clearInterval(deployPollTimer);
+                deployPollTimer = null;
+            }
+            const cancelBtn = document.getElementById('cancelDeployPollBtn');
+            if (cancelBtn) cancelBtn.classList.add('hidden');
+        }
+
+        let tokenRefreshDebounceTimer = null;
+        function scheduleAutoRefreshProjects() {
+            clearTimeout(tokenRefreshDebounceTimer);
+            const cleanToken = (appState.vercel.token || '').trim();
+            if (!cleanToken) {
+                const projectsListEl = document.getElementById('vercelProjectsList');
+                if (projectsListEl) {
+                    projectsListEl.innerHTML = `<div class="text-center py-10 px-4 font-mono text-xs text-ultra-slate">Masukkan <span class="font-bold text-ultra-void">Token Vercel</span> untuk otomatis memuat daftar proyek.</div>`;
+                }
+                return;
+            }
+            tokenRefreshDebounceTimer = setTimeout(() => {
+                loadVercelProjectsList(true);
+            }, 450);
+        }
+
+        const cancelDeployPollBtn = document.getElementById('cancelDeployPollBtn');
+        if (cancelDeployPollBtn) {
+            cancelDeployPollBtn.addEventListener('click', () => {
+                stopDeploymentPolling();
+                setDeployStatusUI('DIHENTIKAN', 'idle');
+                showToast('Pemantauan status deployment dihentikan', 'warn');
+            });
+        }
+
+        async function loadVercelProjectsList(silent = false) {
+            const projectsListEl = document.getElementById('vercelProjectsList');
+            const projectsCountBadge = document.getElementById('vercelProjectsCountBadge');
+            const token = (appState.vercel.token || '').trim();
+            if (!projectsListEl) return;
+
+            if (!token) {
+                projectsListEl.innerHTML = `<div class="text-center py-10 px-4 font-mono text-xs text-ultra-slate">Masukkan <span class="font-bold text-ultra-void">Token Vercel</span> terlebih dahulu untuk melihat daftar proyek.</div>`;
+                if (projectsCountBadge) projectsCountBadge.textContent = '0 PROYEK';
+                if (!silent) showToast('Masukkan Token Vercel terlebih dahulu', 'warn');
+                return;
+            }
+
+            projectsListEl.innerHTML = `<div class="text-center py-10 px-4 font-mono text-xs text-ultra-slate">Memuat daftar proyek Vercel...</div>`;
+
+            try {
+                const res = await fetch('https://api.vercel.com/v9/projects?limit=100', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                const projectsData = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    throw new Error(projectsData.error?.message || `HTTP ${res.status}`);
+                }
+
+                const projectsList = Array.isArray(projectsData?.projects) ? projectsData.projects : [];
+                if (projectsCountBadge) {
+                    projectsCountBadge.textContent = `${projectsList.length} PROYEK`;
+                }
+
+                if (projectsList.length === 0) {
+                    projectsListEl.innerHTML = `<div class="text-center py-10 px-4 font-mono text-xs text-ultra-slate">Tidak ada proyek ditemukan pada akun Vercel ini.</div>`;
+                    if (!silent) showToast('Tidak ada proyek ditemukan', 'info');
+                    return;
+                }
+
+                projectsListEl.innerHTML = projectsList.map(p => {
+                    const pId = p.id || p.name;
+                    const pName = p.name || p.id;
+                    const pFramework = p.framework ? p.framework.toUpperCase() : 'STATIC';
+                    return `
+                        <div class="bg-white border border-ultra-ash rounded-xl p-3.5 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <a href="https://${escapeAttr(pName)}.vercel.app" target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-bold text-ultra-void hover:underline truncate block">
+                                    ${escapeHtml(pName)}
+                                </a>
+                                <span class="font-mono text-[10px] text-ultra-slate uppercase truncate block">ID: ${escapeHtml(pId)} • ${escapeHtml(pFramework)}</span>
+                            </div>
+                            <button type="button" onclick="deleteVercelProject('${escapeAttr(pId)}', '${escapeAttr(pName)}')" title="Hapus proyek ${escapeAttr(pName)} langsung"
+                                class="px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-mono text-[10px] uppercase flex items-center gap-1 shrink-0 transition-colors cursor-pointer">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span>HAPUS PROYEK</span>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+
+                safeIcons();
+                if (!silent) showToast(`Menampilkan ${projectsList.length} proyek Vercel`, 'success');
+            } catch (err) {
+                projectsListEl.innerHTML = `<div class="text-center py-8 px-4 font-mono text-xs text-rose-700">Gagal memuat daftar proyek: ${escapeHtml(err.message)}</div>`;
+                if (!silent) showToast(`Gagal memuat daftar proyek: ${err.message}`, 'error');
+            }
+        }
+
+        async function deleteVercelProject(projectIdOrName, projectLabel = '') {
+            const token = (appState.vercel.token || '').trim();
+            const targetName = projectLabel || projectIdOrName;
+            if (!token || !projectIdOrName) return;
+
+            try {
+                const res = await fetch(`https://api.vercel.com/v9/projects/${encodeURIComponent(projectIdOrName)}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                const data = await res.json().catch(() => ({}));
+
+                if (!res.ok && res.status !== 404) {
+                    throw new Error(data.error?.message || `HTTP ${res.status}`);
+                }
+
+                await new Promise(resolve => setTimeout(resolve, 400));
+                await loadVercelProjectsList(true);
+                showToast(`Proyek ${targetName} berhasil dihapus`, 'success');
+            } catch (err) {
+                showToast(`Gagal menghapus proyek ${targetName}: ${err.message}`, 'error');
+            }
+        }
+
+        document.getElementById('refreshVercelProjectsBtn').addEventListener('click', () => {
+            loadVercelProjectsList(false);
+        });
+
+        async function attachCustomDomainIfNeeded(projectSlug, fullDomain, isVercelSubdomain, token) {
+            if (isVercelSubdomain) return;
+            try {
+                const res = await fetch(`https://api.vercel.com/v10/projects/${encodeURIComponent(projectSlug)}/domains`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name: fullDomain })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showToast(`Catatan domain ${fullDomain}: ${data.error?.message || `HTTP ${res.status}`}`, 'warn');
+                }
+            } catch (_) {}
+        }
+
+        async function pollDeploymentStatus(deploymentId, token, preferredDomain) {
+            const endpoint = `https://api.vercel.com/v13/deployments/${encodeURIComponent(deploymentId)}`;
+
+            try {
+                const res = await fetch(endpoint, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.error?.message || `HTTP ${res.status}`);
+                }
+
+                const state = (data.readyState || data.status || 'BUILDING').toUpperCase();
+
+                if (state === 'READY') {
+                    stopDeploymentPolling();
+                    setDeployStatusUI('READY / LIVE', 'success');
+                    const finalUrl = preferredDomain
+                        ? `https://${preferredDomain.replace(/^https?:\/\//, '')}`
+                        : (data.url ? `https://${data.url.replace(/^https?:\/\//, '')}` : '');
+
+                    if (finalUrl) {
+                        const card = document.getElementById('deploymentUrlCard');
+                        const link = document.getElementById('deploymentLiveLink');
+                        link.href = finalUrl;
+                        link.textContent = finalUrl;
+                        card.classList.remove('hidden');
+                    }
+                    await loadVercelProjectsList(true);
+                    showToast('Deployment Vercel berhasil LIVE!', 'success');
+                } else if (state === 'ERROR' || state === 'CANCELED') {
+                    stopDeploymentPolling();
+                    setDeployStatusUI(state, 'error');
+                    showToast(`Deployment ${state}`, 'error');
+                } else {
+                    setDeployStatusUI(state, 'building');
+                }
+            } catch (err) {
+                showToast(`Gagal mengecek status: ${err.message}`, 'error');
+            }
+        }
+
+        document.getElementById('startVercelDeployBtn').addEventListener('click', async () => {
+            const token = appState.vercel.token.trim();
+            const domainInfo = normalizeDomainInput(appState.vercel.domain);
+            const projectName = domainInfo.projectSlug;
+            const target = appState.vercel.target || 'production';
+
+            if (!token) {
+                showToast('Masukkan 1 Token Vercel terlebih dahulu', 'error');
+                return;
+            }
+
+            if (!appState.vercel.domain.trim()) {
+                showToast('Masukkan Nama Domain terlebih dahulu', 'error');
+                return;
+            }
+
+            saveStateToLocal(true);
+            stopDeploymentPolling();
+            document.getElementById('deploymentUrlCard').classList.add('hidden');
+            setDeployStatusUI('MENGUNGGAH', 'building');
+
+            const files = collectDeploymentFiles();
+            const url = 'https://api.vercel.com/v13/deployments';
+            const payload = {
+                name: projectName,
+                files,
+                target,
+                projectSettings: {
+                    framework: null
+                }
+            };
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                if (!response.ok) {
+                    const errMsg = result.error?.message || `Vercel API error (HTTP ${response.status})`;
+                    throw new Error(errMsg);
+                }
+
+                activeDeploymentId = result.id || result.uid;
+                const initialState = (result.readyState || result.status || 'BUILDING').toUpperCase();
+
+                await attachCustomDomainIfNeeded(projectName, domainInfo.fullDomain, domainInfo.isVercelSubdomain, token);
+
+                const preferredUrl = domainInfo.isVercelSubdomain
+                    ? `https://${domainInfo.projectSlug}.vercel.app`
+                    : `https://${domainInfo.fullDomain}`;
+
+                const card = document.getElementById('deploymentUrlCard');
+                const link = document.getElementById('deploymentLiveLink');
+                link.href = preferredUrl;
+                link.textContent = preferredUrl;
+                card.classList.remove('hidden');
+
+                setDeployStatusUI(initialState, initialState === 'READY' ? 'success' : 'building');
+                await loadVercelProjectsList(true);
+
+                if (initialState !== 'READY' && activeDeploymentId) {
+                    document.getElementById('cancelDeployPollBtn').classList.remove('hidden');
+                    deployPollTimer = setInterval(() => {
+                        pollDeploymentStatus(activeDeploymentId, token, preferredUrl);
+                    }, 3000);
+                } else if (initialState === 'READY') {
+                    showToast('Deployment Vercel berhasil LIVE!', 'success');
+                }
+            } catch (err) {
+                setDeployStatusUI('ERROR', 'error');
+                showToast(`Deploy gagal: ${err.message}`, 'error');
+            }
+        });
+
+        document.getElementById('copyDeployUrlBtn').addEventListener('click', () => {
+            const href = document.getElementById('deploymentLiveLink').textContent;
+            if (href) copyTextFallback(href, 'URL deployment Vercel disalin');
+        });
+
+        // =====================================================================
+        // GLOBAL ACTIONS: SAVE, RESET, ESCAPE
+        // =====================================================================
+        document.getElementById('saveLocalBtn').addEventListener('click', () => {
+            saveStateToLocal(false);
+        });
+
+        document.getElementById('resetDefaultBtn').addEventListener('click', () => {
+            stopDeploymentPolling();
+            appState = cloneDefault();
+            localStorage.removeItem(STORAGE_KEY);
+            populateInputsFromState();
+            document.getElementById('statStorageSync').textContent = 'DEFAULT URL DIPULIHKAN';
+            showToast('Pengaturan dikembalikan ke default URL', 'info');
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && previewModal && !previewModal.classList.contains('hidden')) {
+                closeLivePreview();
+            }
+        });
+
+        function escapeHtml(str = '') {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeAttr(str = '') {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        // Initial render
+        populateInputsFromState();
+        if ((appState.vercel.token || '').trim()) {
+            loadVercelProjectsList(true);
+        }
+        safeIcons();
+    </script>
+</body>
+</html>
