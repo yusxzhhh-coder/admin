@@ -66,7 +66,6 @@
             background: var(--ultra-slate);
         }
 
-        /* Gaya tombol tab aktif agar selalu kontras dan terlihat jelas */
         .tab-btn {
             background-color: #FFFFFF;
             color: #52525B;
@@ -350,27 +349,14 @@
                     </div>
 
                     <div>
-                        <label class="block font-mono text-[11px] uppercase text-ultra-slate mb-1.5">TOKEN VERCEL (1 TOKEN SAJA)</label>
+                        <label class="block font-mono text-[11px] uppercase text-ultra-slate mb-1.5">TOKEN VERCEL (MASUKKAN MANUAL)</label>
                         <div class="relative flex items-center">
-                            <input id="inputVercelToken" type="password" class="w-full pr-11 pl-3.5 py-2.5 rounded-xl border border-ultra-ash bg-ultra-paper/50 focus:bg-white focus:border-ultra-void focus:outline-none font-mono text-xs" placeholder="vercel_token_xxxxxxxxxxxx">
+                            <input id="inputVercelToken" type="password" class="w-full pr-11 pl-3.5 py-2.5 rounded-xl border border-ultra-ash bg-ultra-paper/50 focus:bg-white focus:border-ultra-void focus:outline-none font-mono text-xs" placeholder="Tempel Token Vercel Anda di sini">
                             <button type="button" id="toggleTokenVisibilityBtn" title="Tampilkan / Sembunyikan Token" class="absolute right-3 text-ultra-slate hover:text-ultra-void cursor-pointer">
                                 <i data-lucide="eye" id="tokenEyeIcon" class="w-4 h-4"></i>
                             </button>
                         </div>
-                        <div class="mt-2 p-2.5 rounded-xl bg-ultra-paper/80 border border-ultra-ash flex flex-wrap items-center justify-between gap-2">
-                            <span id="presetVercelTokenValue" class="font-mono text-[11px] text-ultra-void select-all break-all">vcp_6fFEoPH4bmcN3tQwi1VdQURHLXmwLMb0IFeDKzBOf9n9xzy4RN3Fvgix</span>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" id="usePresetTokenBtn" class="px-2.5 py-1 rounded-lg border border-ultra-ash bg-white hover:bg-ultra-paper text-ultra-void font-mono text-[10px] font-bold uppercase flex items-center gap-1 transition-colors cursor-pointer">
-                                    <i data-lucide="corner-down-left" class="w-3 h-3"></i>
-                                    <span>PAKAI</span>
-                                </button>
-                                <button type="button" id="copyPresetTokenBtn" class="px-2.5 py-1 rounded-lg bg-ultra-void hover:bg-ultra-charcoal text-white font-mono text-[10px] font-bold uppercase flex items-center gap-1 transition-colors cursor-pointer">
-                                    <i data-lucide="copy" class="w-3 h-3"></i>
-                                    <span>SALIN TOKEN</span>
-                                </button>                                
-                            </div>
-                        </div>
-                        <p class="font-mono text-[10px] text-ultra-slate mt-1">Masukkan 1 token dari Vercel Dashboard → Account Settings → Tokens.</p>
+                        <p class="font-mono text-[10px] text-ultra-slate mt-1">Saat token dimasukkan, daftar proyek Vercel di sebelah kanan akan otomatis dimuat.</p>
                     </div>
 
                     <div>
@@ -1341,29 +1327,6 @@ const ROBLOX_MAPS = ${JSON.stringify(appState.maps, null, 4)};
             icon.setAttribute('data-lucide', isPass ? 'eye-off' : 'eye');
             safeIcons();
         });
-
-        const PRESET_VERCEL_TOKEN = 'vcp_6fFEoPH4bmcN3tQwi1VdQURHLXmwLMb0IFeDKzBOf9n9xzy4RN3Fvgix;
-
-        const copyPresetTokenBtn = document.getElementById('copyPresetTokenBtn');
-        if (copyPresetTokenBtn) {
-            copyPresetTokenBtn.addEventListener('click', () => {
-                copyTextFallback(PRESET_VERCEL_TOKEN, 'Token Vercel berhasil disalin');
-            });
-        }
-
-        const usePresetTokenBtn = document.getElementById('usePresetTokenBtn');
-        if (usePresetTokenBtn) {
-            usePresetTokenBtn.addEventListener('click', () => {
-                const tokenInput = document.getElementById('inputVercelToken');
-                if (tokenInput) {
-                    tokenInput.value = PRESET_VERCEL_TOKEN;
-                }
-                appState.vercel.token = PRESET_VERCEL_TOKEN;
-                saveStateToLocal(true);
-                loadVercelProjectsList(true);
-                showToast('Token Vercel diterapkan & daftar proyek dimuat', 'success');
-            });
-        }
 
         function collectDeploymentFiles() {
             return [
